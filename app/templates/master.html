@@ -2,93 +2,166 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Tweets</title>
-
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap-theme.min.css" integrity="sha384-rHyoN1iRsVXV4nD0JutlnGaslCJuC7uwjduW9SVrLvRYooPp2bWYgmgJQIXwl/Sp" crossorigin="anonymous">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <title>{% block title %}Twitter Aggression &amp; Cyberbullying Analyzer{% endblock %}</title>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
     <style>
-        body {background-color: #eee;}
+        :root {
+            --navy: #0f172a;
+            --slate: #475569;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --coral: #e11d48;
+            --amber: #d97706;
+            --teal: #0d9488;
+            --blue: #2563eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--navy);
+            line-height: 1.5;
+        }
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header a { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+        header a:hover { color: white; }
+        .container { max-width: 1020px; margin: 0 auto; padding: 2rem 1.25rem; }
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 2.25rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+        }
+        .hero h1 { margin: 0 0 0.5rem; font-size: 1.9rem; }
+        .hero p { margin: 0 0 1.4rem; color: #cbd5e1; }
+        .search-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .search-row input[type="text"] {
+            flex: 1;
+            min-width: 240px;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            font-size: 1rem;
+            background: #ffffff;
+            color: var(--navy);
+        }
+        .btn {
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.85rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .samples { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        .samples span { font-size: 0.85rem; color: #94a3b8; }
+        .sample-chip {
+            background: rgba(255,255,255,0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .sample-chip:hover { background: rgba(255,255,255,0.2); }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }
+        .kpi .label { font-size: 0.82rem; color: var(--slate); text-transform: uppercase; letter-spacing: 0.04em; }
+        .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 0.2rem; }
+        .badge { display: inline-block; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+        .badge-high { background: #ffe4e6; color: #be123c; }
+        .badge-mod { background: #fef3c7; color: #b45309; }
+        .badge-safe { background: #ccfbf1; color: #0f766e; }
+        .bar-track { background: #e2e8f0; border-radius: 999px; height: 14px; overflow: hidden; margin: 0.5rem 0; }
+        .bar-fill { height: 100%; border-radius: 999px; }
+        .driver-chip { display: inline-flex; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: 8px; font-size: 0.86rem; margin: 0.25rem; font-weight: 600; }
+        .driver-pos { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+        .driver-neg { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
     </style>
 </head>
-
 <body>
+<header>
+    <a href="/">Twitter Aggression Analyzer v2.0</a>
+    <a href="https://github.com/kevinlwebb/TwitterAggressionProject" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+</header>
 
-<nav class="navbar navbar-inverse navbar-fixed-top">
-    <div class="container">
-        <div class="navbar-header">
-            <a class="navbar-brand" href="/">Tweet Aggression Project</a>
+<div class="container">
+    <section class="hero">
+        <h1>Explainable Social Media Aggression Detector</h1>
+        <p>Calibrated multi-source NLP pipeline (Word + Char-WB TF-IDF + Psycholinguistic Signals) with 3-class nuance and live token attribution.</p>
+        <form action="/go" method="get" class="search-row">
+            <input type="text" name="query" value="{{ query or '' }}" placeholder="Enter a tweet or message to analyze..." required>
+            <button type="submit" class="btn">Analyze Tweet</button>
+        </form>
+        {% if sample_tweets %}
+        <div class="samples">
+            <span>Try examples:</span>
+            {% for s in sample_tweets %}
+                <a class="sample-chip" href="/go?query={{ s | urlencode }}">{{ s[:42] }}{% if s|length > 42 %}&hellip;{% endif %}</a>
+            {% endfor %}
         </div>
-        <div id="navbar" class="collapse navbar-collapse">
-            <ul class="nav navbar-nav">
-                <li><a href="https://github.com/kevinlwebb/TwitterAggressionProject" target="_blank">GitHub</a></li>
-            </ul>
+        {% endif %}
+    </section>
+
+    {% block message %}{% endblock %}
+
+    {% block content %}
+    <div class="grid-3">
+        <div class="kpi">
+            <div class="label">Deduplicated Training Corpus</div>
+            <div class="val">{{ total_tweets }} tweets</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Calibrated Decision Threshold</div>
+            <div class="val">{{ "%.1f"|format(threshold * 100) }}%</div>
+        </div>
+        <div class="kpi">
+            <div class="label">Production Model Size</div>
+            <div class="val">{{ model_size_mb }} MB</div>
         </div>
     </div>
-</nav>
-
-
-<div class="jumbotron">
-    <div class="container">
-        <h1 class="text-center">Tweet Aggression Project</h1>
-        <p class="text-center">Analyzing Twitter data for aggression response</p>
-        <hr />
-      
-        <div class="row">
-            <div class="col-lg-12 form-group-lg">
-                <form action="/go" method="get">
-                    <input type="text" class="form-control form-control-lg" name="query" placeholder="Enter a tweet to classify">
-                    <div style="text-align: center; padding-top: 25px;">
-                        <button type="submit" class="btn btn-lg btn-success">Classify Tweet</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {% block message %}
-        {% endblock %}
-    </div>
-</div>
-
-{% block content %}
-<div class="container" style="background-color: white;">
-
-    <h1 class="text-center">Tweet Example</h1>
-
-    <blockquote class="twitter-tweet tw-align-center">
-        <p lang="en" dir="ltr">CRASS ALERT:<br><br>Alexandria Ocasio-Cortez can eat my asshole.</p>&mdash; HornsFan29 (@HornsFan29) <a href="https://twitter.com/HornsFan29/status/1252367185772638210?ref_src=twsrc%5Etfw">April 20, 2020</a>
-    </blockquote> 
-    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-
-    <h4 class="text-center" style="padding-top: 20px;">CLASSIFICATION</h4>
-    <h1 class="text-center" style="color: red; padding: 10px;">Bad Tweet</h1>
-
-</div>
-
-<br>
-
-<div class="container" style="background-color: white;">
-
-    <h1 class="text-center">Overview of Training Dataset</h1>
 
     {% for id in ids %}
-        <div id="{{id}}"></div>
+    <div class="card">
+        <div id="{{ id }}"></div>
+    </div>
     {% endfor %}
-
+    {% endblock %}
 </div>
-{% endblock content %}
 
-<script type="text/javascript">
-    const graphs = {{graphJSON | safe}};
-    const ids = {{ids | safe}};
-    for(let i in graphs) {
-        Plotly.plot(ids[i], graphs[i].data, graphs[i].layout);
+{% if graphJSON %}
+<script>
+    const graphs = {{ graphJSON | safe }};
+    const ids = {{ ids | safe }};
+    for (let i = 0; i < graphs.length; i++) {
+        Plotly.newPlot(ids[i], graphs[i].data, graphs[i].layout, {responsive: true});
     }
 </script>
-
+{% endif %}
 </body>
 </html>

@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twitter-aggression"
+version = "2.0.0"
+description = "Modern NLP pipeline, leakage forensics, and explainable cyberbullying & aggression detection for social media text."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kevin Webb" }]
+dependencies = [
+    "flask>=3.0",
+    "gunicorn>=22.0",
+    "joblib>=1.4",
+    "lightgbm>=4.3",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "plotly>=5.20",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+    "seaborn>=0.13",
+    "vaderSentiment>=3.3.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipykernel>=6.29",
+    "jupyter>=1.0",
+    "nbconvert>=7.16",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+twitter-aggression-run = "twitter_aggression.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

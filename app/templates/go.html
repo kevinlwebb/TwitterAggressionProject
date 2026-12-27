@@ -1,16 +1,84 @@
 {% extends "master.html" %}
-{% block title %}Results{% endblock %}
+{% block title %}Analysis Result — Twitter Aggression Analyzer{% endblock %}
 
 {% block message %}
-    <hr>
-    {% if classification_result.result == '1' %}
-        <h1 class="text-center" style="color: red; padding: 30px;">Bad Tweet</h1>
-    {% else %}
-        <h1 class="text-center" style="color: green; padding: 30px;">Good Tweet</h1>
-    {% endif %}
-    <h4 class="text-center">MESSAGE</h4>
-    <p class="text-center"><i>{{query}}</i></p>
+{% if prediction %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <div style="font-size:0.85rem; color:#475569; text-transform:uppercase; letter-spacing:0.04em;">Classification Result</div>
+            <h2 style="margin:0.2rem 0 0;">
+                {% if prediction.predicted_label == 1 %}
+                    <span class="badge {% if prediction.aggression_probability >= 0.72 %}badge-high{% else %}badge-mod{% endif %}">{{ prediction.risk_tier }}</span>
+                {% else %}
+                    <span class="badge badge-safe">{{ prediction.risk_tier }}</span>
+                {% endif %}
+            </h2>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:0.85rem; color:#475569;">Calibrated Aggression Probability</div>
+            <div style="font-size:2rem; font-weight:800; color:{% if prediction.predicted_label == 1 %}#e11d48{% else %}#0d9488{% endif %};">
+                {{ "%.1f"|format(prediction.aggression_probability * 100) }}%
+            </div>
+        </div>
+    </div>
+
+    <div class="bar-track">
+        <div class="bar-fill" style="width:{{ (prediction.aggression_probability * 100)|round(1) }}%; background:{% if prediction.aggression_probability >= 0.72 %}#e11d48{% elif prediction.predicted_label == 1 %}#d97706{% else %}#0d9488{% endif %};"></div>
+    </div>
+    <p style="margin:0.5rem 0 1.25rem; color:#475569; font-size:0.95rem;">
+        <strong>Input:</strong> &ldquo;{{ prediction.raw_text }}&rdquo; &nbsp;|&nbsp; <strong>Decision Threshold:</strong> {{ "%.1f"|format(prediction.threshold * 100) }}%
+    </p>
+
+    <div class="grid-3">
+        <div class="kpi">
+            <div class="label">Davidson 3-Class Nuance</div>
+            <div style="margin-top:0.4rem; font-size:0.92rem;">
+                <div>Neither (Safe): <strong>{{ "%.1f"|format(prediction.three_class_probs.get('neither', 0) * 100) }}%</strong></div>
+                <div>Offensive Language: <strong>{{ "%.1f"|format(prediction.three_class_probs.get('offensive_language', 0) * 100) }}%</strong></div>
+                <div>Targeted Hate Speech: <strong>{{ "%.1f"|format(prediction.three_class_probs.get('hate_speech', 0) * 100) }}%</strong></div>
+            </div>
+        </div>
+        <div class="kpi">
+            <div class="label">Psycholinguistic Signals</div>
+            <div style="margin-top:0.4rem; font-size:0.92rem;">
+                <div>VADER Sentiment: <strong>{{ prediction.linguistic_signals.vader_compound }}</strong></div>
+                <div>Directedness (you/your): <strong>{{ "%.0f"|format(prediction.linguistic_signals.second_person_ratio * 100) }}%</strong></div>
+                <div>ALL-CAPS Ratio: <strong>{{ "%.0f"|format(prediction.linguistic_signals.uppercase_ratio * 100) }}%</strong> &nbsp;|&nbsp; Profanity: <strong>{{ prediction.linguistic_signals.profanity_count }}</strong></div>
+            </div>
+        </div>
+        <div class="kpi">
+            <div class="label">JSON API</div>
+            <div style="margin-top:0.4rem; font-size:0.88rem; color:#475569;">
+                Programmatic endpoint available at <code>/api/predict?text=...</code>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem; margin-top:0.5rem;">
+        <div>
+            <h3 style="margin:0 0 0.5rem; font-size:1rem; color:#be123c;">Signals Pushing Toward Aggression</h3>
+            {% if prediction.top_aggressive_drivers %}
+                {% for d in prediction.top_aggressive_drivers %}
+                    <span class="driver-chip driver-pos">{{ d.feature }} <span>+{{ "%.2f"|format(d.contribution) }}</span></span>
+                {% endfor %}
+            {% else %}
+                <p style="color:#64748b; font-size:0.9rem;">No strong aggression drivers detected.</p>
+            {% endif %}
+        </div>
+        <div>
+            <h3 style="margin:0 0 0.5rem; font-size:1rem; color:#0f766e;">Signals Pushing Toward Safe</h3>
+            {% if prediction.top_safe_drivers %}
+                {% for d in prediction.top_safe_drivers %}
+                    <span class="driver-chip driver-neg">{{ d.feature }} <span>{{ "%.2f"|format(d.contribution) }}</span></span>
+                {% endfor %}
+            {% else %}
+                <p style="color:#64748b; font-size:0.9rem;">No strong safe-context drivers detected.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
-{% block content %}
-{% endblock %}
+{% block content %}{% endblock %}

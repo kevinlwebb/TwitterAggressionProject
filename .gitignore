@@ -1,4 +1,17 @@
-.DS_Store
-.ipynb_checkpoints
-__pycache__
+# Python & virtual environments
+.venv/
 __pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Large intermediate outputs (regenerated via `twitter-aggression-run`)
+data/processed/oof_predictions.csv
+data/processed/tweets_harmonized.csv
+
+# OS
+.DS_Store
