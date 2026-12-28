@@ -21,10 +21,13 @@
 
   const DIRECTED = new Set(["you", "your", "youre", "ur", "u", "yourself"]);
 
-  function scoreTweet(text) {
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function analyze(text) {
     const tokens = (text.toLowerCase().match(/[a-z0-9']+/g) || []).map((t) => t.replace(/'/g, ""));
     let logit = -0.85;
-    const signals = [];
     let hasDir = false;
     let hasHostile = false;
 
@@ -34,103 +37,64 @@
         const w = WEIGHTS[tok];
         logit += w;
         if (w >= 0.65) hasHostile = true;
-        signals.push({ label: tok, weight: w });
       }
     }
 
-    if (hasDir && hasHostile) {
-      logit += 1.25;
-      signals.push({ label: "you + hostile", weight: 1.25 });
-    }
-    if (/\bhate\s+you\b/i.test(text)) {
-      logit += 1.1;
-      signals.push({ label: '"hate you"', weight: 1.1 });
-    }
-    if (/\bnobody\s+wants\s+you\b/i.test(text)) {
-      logit += 1.0;
-      signals.push({ label: '"nobody wants"', weight: 1.0 });
-    }
-    if (/#[a-z0-9_]*loser|#[a-z0-9_]*hate/i.test(text)) {
-      logit += 0.65;
-      signals.push({ label: "#hostile_tag", weight: 0.65 });
-    }
+    if (hasDir && hasHostile) logit += 1.25;
+    if (/\bhate\s+you\b/i.test(text)) logit += 1.1;
+    if (/\bnobody\s+wants\s+you\b/i.test(text)) logit += 1.0;
+    if (/#[a-z0-9_]*loser|#[a-z0-9_]*hate/i.test(text)) logit += 0.65;
 
     const prob = 1 / (1 + Math.exp(-logit));
-    signals.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
-    return { prob, signals: signals.slice(0, 6) };
-  }
 
-  // Build 20-segment LED meter once
-  const meterEl = document.getElementById("ledMeter");
-  for (let i = 0; i < 20; i++) {
-    const seg = document.createElement("div");
-    seg.className = "led-seg";
-    meterEl.appendChild(seg);
-  }
-
-  function renderAnalysis(text) {
-    const { prob, signals } = scoreTweet(text);
-    const pct = Math.round(prob * 100);
-
-    document.getElementById("probNum").textContent = String(pct).padStart(2, "0") + "%";
-
-    const badge = document.getElementById("verdictBadge");
-    const clsEl = document.getElementById("scoreClass");
-    const note = document.getElementById("resultNote");
-
-    badge.className = "verdict-pill";
-    let mode = "safe";
-    if (prob >= 0.55) {
-      mode = "aggressive";
-      badge.classList.add("aggressive");
-      badge.textContent = "AGGRESSIVE";
-      clsEl.textContent = "TARGETED HOSTILITY";
-      clsEl.style.color = "var(--red)";
-      note.textContent = "Directed hostility / insult tokens outweigh benign context.";
-    } else if (prob >= 0.35) {
-      mode = "borderline";
-      badge.classList.add("borderline");
-      badge.textContent = "BORDERLINE";
-      clsEl.textContent = "AMBIGUOUS / PROFANITY";
-      clsEl.style.color = "var(--amber)";
-      note.textContent = "Negative terms present without clear targeted harassment.";
-    } else {
-      badge.classList.add("safe");
-      badge.textContent = "SAFE";
-      clsEl.textContent = "NON-AGGRESSIVE";
-      clsEl.style.color = "var(--cyan)";
-      note.textContent = "Benign context or positive sentiment dampens raw keywords.";
-    }
-
-    // Update LED segments
-    const lit = Math.round((pct / 100) * 20);
-    meterEl.querySelectorAll(".led-seg").forEach((seg, idx) => {
-      seg.className = "led-seg";
-      if (idx < lit) {
-        seg.classList.add(mode === "aggressive" ? "on-red" : mode === "borderline" ? "on-amber" : "on-safe");
+    // Inline word highlighting
+    const highlighted = escapeHtml(text).replace(/([#@]?[A-Za-z0-9']+)/g, (match) => {
+      const clean = match.replace(/^[#@]+/, "").replace(/'/g, "").toLowerCase();
+      if (WEIGHTS[clean] !== undefined) {
+        const cls = WEIGHTS[clean] > 0 ? "hostile" : "benign";
+        return `<span class="tok ${cls}">${match}</span>`;
       }
+      if (hasHostile && DIRECTED.has(clean)) {
+        return `<span class="tok hostile">${match}</span>`;
+      }
+      return match;
     });
 
-    // Diverging waterfall
-    const wf = document.getElementById("signalWaterfall");
-    if (!signals.length) {
-      wf.innerHTML = `<div class="mono dim" style="text-align:center;padding:0.6rem 0">NO STRONG LEXICAL TRIGGERS DETECTED</div>`;
-      return;
-    }
+    return { prob, highlighted };
+  }
 
-    const maxW = Math.max(...signals.map((s) => Math.abs(s.weight)), 1.5);
-    wf.innerHTML = signals
-      .map((s) => {
-        const wPct = Math.round((Math.abs(s.weight) / maxW) * 100);
-        const isPos = s.weight >= 0;
-        return `
-          <div class="wf-row">
-            <div class="wf-left">${!isPos ? `<div class="wf-bar neg" style="width:${wPct}%"></div>` : ""}</div>
-            <div class="wf-label" title="${s.label}">${s.label}</div>
-            <div class="wf-right">${isPos ? `<div class="wf-bar pos" style="width:${wPct}%"></div>` : ""}</div>
-          </div>`;
-      })
-      .join("");
+  function render(text) {
+    const clean = text.trim();
+    const { prob, highlighted } = analyze(clean);
+    const pct = Math.round(prob * 100);
+
+    document.getElementById("probNum").textContent = pct + "%";
+    document.getElementById("annotatedText").innerHTML =
+      clean ? highlighted : '<span style="color:var(--muted)">Type a tweet on the left to see inline word highlights.</span>';
+
+    const title = document.getElementById("verdictTitle");
+    const note = document.getElementById("resultNote");
+    const fill = document.getElementById("meterFill");
+
+    fill.style.width = Math.max(4, pct) + "%";
+    title.className = "verdict-title";
+
+    if (prob >= 0.55) {
+      title.classList.add("aggressive");
+      title.textContent = "Aggressive";
+      note.textContent = "Directed hostility and insult signals outweigh benign context.";
+      fill.style.backgroundColor = "var(--hostile)";
+    } else if (prob >= 0.35) {
+      title.classList.add("borderline");
+      title.textContent = "Borderline";
+      note.textContent = "Contains profanity or negative phrasing without targeted harassment.";
+      fill.style.backgroundColor = "var(--amber)";
+    } else {
+      title.classList.add("safe");
+      title.textContent = "Safe";
+      note.textContent = "No strong targeted aggression; positive or casual context dampens keywords.";
+      fill.style.backgroundColor = "var(--benign)";
+    }
   }
 
   const inputEl = document.getElementById("tweetInput");
@@ -139,25 +103,24 @@
   SAMPLE_TWEETS.forEach((t, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "chip-btn" + (idx === 0 ? " is-active" : "");
+    btn.className = "ex-btn" + (idx === 0 ? " is-active" : "");
     btn.textContent = t;
-    btn.title = t;
     btn.addEventListener("click", () => {
-      chipsEl.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("is-active"));
+      chipsEl.querySelectorAll(".ex-btn").forEach((b) => b.classList.remove("is-active"));
       btn.classList.add("is-active");
       inputEl.value = t;
-      renderAnalysis(t);
+      render(t);
     });
     chipsEl.appendChild(btn);
   });
 
   inputEl.addEventListener("input", () => {
-    chipsEl.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("is-active"));
-    renderAnalysis(inputEl.value);
+    chipsEl.querySelectorAll(".ex-btn").forEach((b) => b.classList.remove("is-active"));
+    render(inputEl.value);
   });
 
   inputEl.value = SAMPLE_TWEETS[0];
-  renderAnalysis(SAMPLE_TWEETS[0]);
+  render(SAMPLE_TWEETS[0]);
 
   // Lightbox
   const lightbox = document.getElementById("lightbox");
@@ -165,10 +128,10 @@
   const lightboxCap = document.getElementById("lightboxCap");
   const closeBox = () => { lightbox.hidden = true; };
 
-  document.querySelectorAll(".plate").forEach((card) => {
-    card.addEventListener("click", () => {
-      lightboxImg.src = card.dataset.src;
-      lightboxCap.textContent = card.dataset.caption || "";
+  document.querySelectorAll(".fig-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      lightboxImg.src = item.dataset.src;
+      lightboxCap.textContent = item.dataset.caption || "";
       lightbox.hidden = false;
     });
   });
@@ -181,28 +144,28 @@
     .then((r) => r.json())
     .then((data) => {
       if (data.built_at_utc) {
-        document.getElementById("buildStamp").textContent = "BUILT " + data.built_at_utc.slice(0, 10);
+        document.getElementById("buildStamp").textContent = "Updated " + data.built_at_utc.slice(0, 10);
       }
 
       const leak = data.leakage_experiment;
       if (leak) {
         const raw = leak.raw_with_duplicates;
         const clean = leak.deduplicated_leak_free;
-        document.getElementById("leakageGrid").innerHTML = `
-          <div class="autopsy-col">
-            <h3>BEFORE DEDUPLICATION (LEAKY SPLIT)</h3>
-            <div class="m-row"><span>Train/Test Verbatim Overlap</span><strong>${(raw.test_leakage_overlap_rate * 100).toFixed(1)}%</strong></div>
-            <div class="m-row"><span>Test Accuracy</span><strong>${(raw.test_metrics.accuracy * 100).toFixed(1)}%</strong></div>
-            <div class="m-row"><span>Test Aggression F1</span><strong>${(raw.test_metrics.f1_pos * 100).toFixed(1)}%</strong></div>
-            <div class="m-row"><span>Test PR-AUC</span><strong>${(raw.test_metrics.pr_auc * 100).toFixed(1)}%</strong></div>
-          </div>
-          <div class="autopsy-col">
-            <h3>AFTER DEDUPLICATION (LEAK-FREE)</h3>
-            <div class="m-row"><span>Train/Test Verbatim Overlap</span><strong>0.0%</strong></div>
-            <div class="m-row"><span>Test Accuracy</span><strong>${(clean.test_metrics.accuracy * 100).toFixed(1)}%</strong></div>
-            <div class="m-row"><span>Test Aggression F1</span><strong class="red">${(clean.test_metrics.f1_pos * 100).toFixed(1)}% (-67.7 pp)</strong></div>
-            <div class="m-row"><span>Test PR-AUC</span><strong class="red">${(clean.test_metrics.pr_auc * 100).toFixed(1)}%</strong></div>
-          </div>`;
+        document.querySelector("#leakageTable tbody").innerHTML = `
+          <tr>
+            <td><strong>Raw dataset (leaky random split)</strong></td>
+            <td class="num">${(raw.test_leakage_overlap_rate * 100).toFixed(1)}%</td>
+            <td class="num">${(raw.test_metrics.accuracy * 100).toFixed(1)}%</td>
+            <td class="num">${(raw.test_metrics.f1_pos * 100).toFixed(1)}%</td>
+            <td class="num">${(raw.test_metrics.pr_auc * 100).toFixed(1)}%</td>
+          </tr>
+          <tr>
+            <td><strong>Deduplicated (leak-free split)</strong></td>
+            <td class="num">0.0%</td>
+            <td class="num">${(clean.test_metrics.accuracy * 100).toFixed(1)}%</td>
+            <td class="num drop-highlight">${(clean.test_metrics.f1_pos * 100).toFixed(1)}% (-67.7 pp)</td>
+            <td class="num drop-highlight">${(clean.test_metrics.pr_auc * 100).toFixed(1)}%</td>
+          </tr>`;
       }
 
       const cv = data.cv_benchmark || [];

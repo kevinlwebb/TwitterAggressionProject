@@ -3,140 +3,147 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NLP Forensics Lab — Twitter Aggression Detection</title>
-  <meta name="description" content="Live client-side tweet aggression signal inspector, data-leakage autopsy, and 5-fold CV NLP benchmark across 67,933 deduplicated tweets.">
+  <title>Twitter Aggression Detection</title>
+  <meta name="description" content="Interactive tweet aggression analyzer with inline token highlighting, data-leakage forensics, and 5-fold CV benchmarks across 67,933 deduplicated tweets.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="lab-shell">
-    <!-- Top Instrument Bar -->
-    <header class="lab-bar">
-      <div class="bar-left">
-        <span class="status-dot"></span>
-        <span class="mono strong">NLP.LAB // AGGRESSION CLASSIFIER v2.0</span>
-        <span class="mono dim hide-sm">· 67,933 DEDUPED TWEETS · 0.969 ROC-AUC</span>
-      </div>
-      <nav class="bar-links">
-        <a href="https://github.com/kevinlwebb/TwitterAggressionProject" target="_blank" rel="noopener noreferrer">REPO ↗</a>
-        <a href="https://kevinlwebb.github.io/">KEVIN WEBB</a>
+  <div class="page">
+    <header class="site-header">
+      <span class="site-brand">Twitter Aggression Detection</span>
+      <nav class="site-nav">
+        <a href="https://github.com/kevinlwebb/TwitterAggressionProject" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a href="https://kevinlwebb.github.io/">Kevin Webb</a>
       </nav>
     </header>
 
-    <!-- ABOVE THE FOLD: Live 2-Pane Signal Inspector Workbench -->
-    <section class="workbench" aria-label="Live Tweet Signal Inspector">
-      <div class="pane pane-input">
-        <div class="pane-head">
-          <span class="mono tag">INPUT // LIVE SIGNAL INSPECTOR</span>
-          <span class="mono dim">RUNS 100% CLIENT-SIDE</span>
-        </div>
-        <h1>Tweet Aggression &amp; Context Analyzer</h1>
-        <p class="sub">
-          Type any tweet or pick a stress-test case. Watch how second-person directedness (<code>you/your</code>) separates targeted hostility from casual profanity.
+    <!-- Opens directly into the interactive classifier -->
+    <main>
+      <section class="classifier-section" aria-labelledby="h-analyzer">
+        <h1 id="h-analyzer">Why profanity alone does not mean aggression</h1>
+        <p class="intro">
+          Type a tweet or choose an example below. This client-side model highlights hostile words in red and benign context in green, reflecting the findings from 67,933 deduplicated tweets.
         </p>
 
-        <textarea id="tweetInput" rows="3" spellcheck="false" placeholder="Type a tweet to inspect live token weights..."></textarea>
+        <div class="analyzer-layout">
+          <div class="input-col">
+            <label class="field-label" for="tweetInput">Tweet text</label>
+            <textarea id="tweetInput" rows="3" placeholder="Type any tweet to inspect word-level signals..."></textarea>
 
-        <div class="preset-label mono dim">STRESS-TEST SAMPLES:</div>
-        <div class="preset-grid" id="sampleChips"></div>
-      </div>
+            <div class="examples-wrap">
+              <span class="field-label">Try an example</span>
+              <div class="example-list" id="sampleChips"></div>
+            </div>
+          </div>
 
-      <div class="pane pane-output">
-        <div class="pane-head">
-          <span class="mono tag">OUTPUT // TOKEN ATTRIBUTION</span>
-          <span class="verdict-pill" id="verdictBadge">SAFE</span>
-        </div>
+          <div class="output-col" aria-live="polite">
+            <div class="score-header">
+              <div>
+                <div class="verdict-title" id="verdictTitle">Safe</div>
+                <p class="verdict-desc" id="resultNote">Benign context dampens raw keywords.</p>
+              </div>
+              <div class="score-figure" id="probNum">12%</div>
+            </div>
 
-        <div class="score-readout">
-          <div class="score-big" id="probNum">00%</div>
-          <div class="score-meta">
-            <div class="mono strong" id="scoreClass">NON-AGGRESSIVE</div>
-            <div class="score-note" id="resultNote">Awaiting input.</div>
+            <div class="meter-track">
+              <div class="meter-fill" id="meterFill"></div>
+            </div>
+
+            <div class="annotated-box">
+              <span class="field-label">Inline token attribution</span>
+              <p class="annotated-text" id="annotatedText"></p>
+              <div class="legend-row">
+                <span><i class="swatch hostile"></i>Hostile or directed signal</span>
+                <span><i class="swatch benign"></i>Benign context dampener</span>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Segmented LED Meter -->
-        <div class="led-meter" id="ledMeter" aria-hidden="true"></div>
-
-        <!-- Diverging Token Waterfall -->
-        <div class="waterfall-head mono dim">
-          <span>← BENIGN DAMPENER</span>
-          <span>HOSTILE SIGNAL →</span>
+      <!-- Leakage Forensics -->
+      <section class="content-section" aria-labelledby="h-leakage">
+        <h2 id="h-leakage">The 91% accuracy mirage</h2>
+        <p class="section-lead">
+          In the original Dataturks corpus, 26.9% of tweets were exact duplicates. Under a standard random split, 34.3% of test tweets appeared verbatim in training. Removing duplicates dropped the legacy Random Forest's aggression F1 from 89.3% to 21.6%.
+        </p>
+        <div class="table-scroll">
+          <table class="data-table" id="leakageTable">
+            <thead>
+              <tr>
+                <th>Evaluation split</th>
+                <th class="num">Train/test overlap</th>
+                <th class="num">Test accuracy</th>
+                <th class="num">Aggression F1</th>
+                <th class="num">PR-AUC</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
-        <div class="waterfall" id="signalWaterfall"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- LEAKAGE AUTOPSY -->
-    <section class="lab-section">
-      <div class="sec-head">
-        <span class="mono tag">01 // LEAKAGE AUTOPSY</span>
-        <h2>Why the Original 91% Accuracy Was a Mirage</h2>
-      </div>
-      <div class="autopsy-grid" id="leakageGrid"></div>
-    </section>
+      <!-- 5-Fold CV Benchmark -->
+      <section class="content-section" aria-labelledby="h-benchmark">
+        <h2 id="h-benchmark">5-fold cross-validation benchmark</h2>
+        <p class="section-lead">
+          Evaluated across the harmonized multi-source corpus (Dataturks, Analytics Vidhya, and Davidson et al., 67,933 unique tweets).
+        </p>
+        <div class="table-scroll">
+          <table class="data-table" id="cvTable">
+            <thead>
+              <tr>
+                <th>Model architecture</th>
+                <th class="num">ROC-AUC</th>
+                <th class="num">PR-AUC</th>
+                <th class="num">Macro-F1</th>
+                <th class="num">Aggression F1</th>
+                <th class="num">Brier score</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- 5-FOLD CV LEDGER -->
-    <section class="lab-section">
-      <div class="sec-head">
-        <span class="mono tag">02 // 5-FOLD STRATIFIED CV</span>
-        <h2>Model Benchmark Ledger</h2>
-      </div>
-      <div class="table-wrap">
-        <table class="ledger" id="cvTable">
-          <thead>
-            <tr>
-              <th>Architecture</th>
-              <th class="num">ROC-AUC</th>
-              <th class="num">PR-AUC</th>
-              <th class="num">Macro-F1</th>
-              <th class="num">Pos-F1</th>
-              <th class="num">Brier ↓</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+      <!-- Diagnostic Figures -->
+      <section class="content-section" aria-labelledby="h-figures">
+        <h2 id="h-figures">Diagnostic figures</h2>
+        <p class="section-lead">Click any chart to inspect full resolution.</p>
+        <div class="figures-grid">
+          <figure class="fig-item" data-src="assets/figures/01_leakage_forensics.png" data-caption="Leakage forensics and corpus audit across three datasets">
+            <img src="assets/figures/01_leakage_forensics.png" alt="Leakage forensics and corpus audit" loading="lazy">
+            <figcaption>Leakage forensics and corpus audit</figcaption>
+          </figure>
+          <figure class="fig-item" data-src="assets/figures/02_profanity_vs_aggression.png" data-caption="Profanity ambiguity versus targeted aggression">
+            <img src="assets/figures/02_profanity_vs_aggression.png" alt="Profanity versus aggression" loading="lazy">
+            <figcaption>Profanity versus targeted aggression</figcaption>
+          </figure>
+          <figure class="fig-item" data-src="assets/figures/03_model_benchmark.png" data-caption="5-fold stratified cross-validation model benchmark">
+            <img src="assets/figures/03_model_benchmark.png" alt="Model benchmark" loading="lazy">
+            <figcaption>Model benchmark across five architectures</figcaption>
+          </figure>
+          <figure class="fig-item" data-src="assets/figures/04_roc_pr_calibration.png" data-caption="ROC, precision-recall, and probability calibration curves">
+            <img src="assets/figures/04_roc_pr_calibration.png" alt="ROC, PR, and calibration" loading="lazy">
+            <figcaption>ROC, precision-recall, and calibration</figcaption>
+          </figure>
+          <figure class="fig-item" data-src="assets/figures/05_cross_domain_generalization.png" data-caption="Cross-domain generalization matrix">
+            <img src="assets/figures/05_cross_domain_generalization.png" alt="Cross-domain generalization" loading="lazy">
+            <figcaption>Cross-domain generalization matrix</figcaption>
+          </figure>
+          <figure class="fig-item" data-src="assets/figures/06_linguistic_signals_and_drivers.png" data-caption="Top linguistic signals and feature drivers">
+            <img src="assets/figures/06_linguistic_signals_and_drivers.png" alt="Linguistic signals and drivers" loading="lazy">
+            <figcaption>Linguistic signals and feature drivers</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
 
-    <!-- DIAGNOSTIC PLATES -->
-    <section class="lab-section">
-      <div class="sec-head">
-        <span class="mono tag">03 // DIAGNOSTIC PLATES · CLICK TO INSPECT</span>
-        <h2>Visual Evidence</h2>
-      </div>
-      <div class="plates-grid">
-        <figure class="plate" data-src="assets/figures/01_leakage_forensics.png" data-caption="01 — Leakage Forensics & Corpus Audit">
-          <img src="assets/figures/01_leakage_forensics.png" alt="Leakage forensics" loading="lazy">
-          <figcaption><span class="mono">01</span> Leakage Forensics</figcaption>
-        </figure>
-        <figure class="plate" data-src="assets/figures/02_profanity_vs_aggression.png" data-caption="02 — Profanity Ambiguity vs. Targeted Aggression">
-          <img src="assets/figures/02_profanity_vs_aggression.png" alt="Profanity vs aggression" loading="lazy">
-          <figcaption><span class="mono">02</span> Profanity vs. Aggression</figcaption>
-        </figure>
-        <figure class="plate" data-src="assets/figures/03_model_benchmark.png" data-caption="03 — 5-Fold Stratified CV Model Benchmark">
-          <img src="assets/figures/03_model_benchmark.png" alt="Model benchmark" loading="lazy">
-          <figcaption><span class="mono">03</span> CV Model Benchmark</figcaption>
-        </figure>
-        <figure class="plate" data-src="assets/figures/04_roc_pr_calibration.png" data-caption="04 — ROC, Precision-Recall & Probability Calibration">
-          <img src="assets/figures/04_roc_pr_calibration.png" alt="ROC PR calibration" loading="lazy">
-          <figcaption><span class="mono">04</span> ROC, PR &amp; Calibration</figcaption>
-        </figure>
-        <figure class="plate" data-src="assets/figures/05_cross_domain_generalization.png" data-caption="05 — Cross-Domain Generalization Matrix">
-          <img src="assets/figures/05_cross_domain_generalization.png" alt="Cross-domain generalization" loading="lazy">
-          <figcaption><span class="mono">05</span> Cross-Domain Matrix</figcaption>
-        </figure>
-        <figure class="plate" data-src="assets/figures/06_linguistic_signals_and_drivers.png" data-caption="06 — Linguistic Signals & Feature Drivers">
-          <img src="assets/figures/06_linguistic_signals_and_drivers.png" alt="Linguistic signals" loading="lazy">
-          <figcaption><span class="mono">06</span> Linguistic Drivers</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <footer class="lab-footer mono dim">
-      <span>STATIC EQUIVALENT OF THE FLASK + SCIKIT-LEARN PIPELINE</span>
+    <footer class="site-footer">
+      <span>Static web equivalent of the Flask + scikit-learn application</span>
       <span id="buildStamp"></span>
     </footer>
   </div>
