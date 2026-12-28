@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twitter Aggression &amp; Cyberbullying Detection (v2.0)</title>
+  <meta name="description" content="Interactive client-side tweet aggression analyzer, data leakage forensics, and 5-fold CV NLP benchmark across 67,933 deduplicated tweets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <span class="eyebrow">NLP · Data Leakage Forensics · Explainable Classification</span>
+        <div class="hero-links">
+          <a href="https://github.com/kevinlwebb/TwitterAggressionProject" target="_blank" rel="noopener noreferrer" class="btn-ghost">GitHub Repo ↗</a>
+          <a href="https://kevinlwebb.github.io/" class="btn-ghost">Kevin Webb</a>
+        </div>
+      </div>
+      <h1>Twitter Aggression &amp; Cyberbullying Detection</h1>
+      <p class="subtitle">
+        Diagnosing a 91% accuracy data-leakage mirage, harmonizing 67,933 deduplicated tweets across three public corpora, and benchmarking explainable classifiers—ported here as a zero-backend interactive demo.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val" id="kpiRows">67,933</div><div class="kpi-label">Deduplicated Tweets (3 Corpora)</div></div>
+        <div class="kpi-card"><div class="kpi-val danger">-67.7 pp</div><div class="kpi-label">F1 Drop After Deduplication</div></div>
+        <div class="kpi-card"><div class="kpi-val accent" id="kpiRoc">0.969</div><div class="kpi-label">Best 5-Fold CV ROC-AUC</div></div>
+        <div class="kpi-card"><div class="kpi-val">5.2 MB</div><div class="kpi-label">Calibrated Model (92% Smaller)</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Browser Analyzer -->
+    <section class="section">
+      <h2>Live Client-Side Tweet Analyzer</h2>
+      <p class="muted">Test how directedness, context, and positive sentiment distinguish targeted aggression from casual profanity—running 100% in your browser.</p>
+
+      <div class="card analyzer-card">
+        <form id="tweetForm" class="analyzer-form">
+          <textarea id="tweetInput" rows="3" placeholder="Type or click a sample tweet below to analyze..."></textarea>
+          <div class="analyzer-actions">
+            <div class="sample-chips" id="sampleChips"></div>
+            <button type="submit" class="btn-primary">Analyze Tweet</button>
+          </div>
+        </form>
+
+        <div id="resultBox" class="result-box" hidden>
+          <div class="result-top">
+            <div>
+              <span class="verdict-badge" id="verdictBadge">Safe / Non-Aggressive</span>
+              <p class="result-note" id="resultNote"></p>
+            </div>
+            <div class="prob-box">
+              <div class="prob-num" id="probNum">0%</div>
+              <div class="prob-label">Aggression Score</div>
+            </div>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
+          <div class="signals-wrap">
+            <div class="signals-label">Detected Linguistic Signals:</div>
+            <div class="signal-pills" id="signalPills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leakage Forensics -->
+    <section class="section">
+      <h2>1. The 91% Accuracy Mirage (Leakage Forensics)</h2>
+      <p class="muted">34.3% of the legacy test split appeared verbatim in the training set. Once deduplicated, the legacy Random Forest collapsed.</p>
+      <div class="compare-grid" id="leakageGrid"></div>
+    </section>
+
+    <!-- CV Benchmark -->
+    <section class="section">
+      <h2>2. 5-Fold Stratified CV Model Benchmark</h2>
+      <p class="muted">Evaluated on 67,933 deduplicated, cross-source harmonized tweets.</p>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table" id="cvTable">
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th class="num">ROC-AUC</th>
+                <th class="num">PR-AUC</th>
+                <th class="num">Macro-F1</th>
+                <th class="num">Aggression F1</th>
+                <th class="num">Brier ↓</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Story Gallery -->
+    <section class="section">
+      <h2>3. Visual Findings &amp; Diagnostics</h2>
+      <p class="muted">Click any figure to inspect full resolution.</p>
+      <div class="gallery-grid">
+        <figure class="fig-card" data-src="assets/figures/01_leakage_forensics.png" data-caption="Leakage Forensics and Corpus Audit">
+          <img src="assets/figures/01_leakage_forensics.png" alt="Leakage forensics" loading="lazy">
+          <figcaption>1. Leakage Forensics &amp; Corpus Audit</figcaption>
+        </figure>
+        <figure class="fig-card" data-src="assets/figures/02_profanity_vs_aggression.png" data-caption="Why Hate Isn't Always Hate: Profanity vs. Targeted Aggression">
+          <img src="assets/figures/02_profanity_vs_aggression.png" alt="Profanity vs aggression" loading="lazy">
+          <figcaption>2. Profanity Ambiguity &amp; 3-Class Nuance</figcaption>
+        </figure>
+        <figure class="fig-card" data-src="assets/figures/03_model_benchmark.png" data-caption="5-Fold Stratified CV Model Benchmark">
+          <img src="assets/figures/03_model_benchmark.png" alt="Model benchmark" loading="lazy">
+          <figcaption>3. 5-Fold Stratified CV Model Benchmark</figcaption>
+        </figure>
+        <figure class="fig-card" data-src="assets/figures/04_roc_pr_calibration.png" data-caption="ROC, Precision-Recall, and Probability Calibration">
+          <img src="assets/figures/04_roc_pr_calibration.png" alt="ROC PR calibration" loading="lazy">
+          <figcaption>4. ROC, Precision-Recall &amp; Calibration</figcaption>
+        </figure>
+        <figure class="fig-card" data-src="assets/figures/05_cross_domain_generalization.png" data-caption="Cross-Domain Generalization Matrix">
+          <img src="assets/figures/05_cross_domain_generalization.png" alt="Cross-domain generalization" loading="lazy">
+          <figcaption>5. Cross-Domain Generalization Matrix</figcaption>
+        </figure>
+        <figure class="fig-card" data-src="assets/figures/06_linguistic_signals_and_drivers.png" data-caption="Top Linguistic Signals & Feature Drivers">
+          <img src="assets/figures/06_linguistic_signals_and_drivers.png" alt="Linguistic signals and drivers" loading="lazy">
+          <figcaption>6. Linguistic Signals &amp; Feature Drivers</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Built with GitHub Actions &amp; GitHub Pages · Client-side demo equivalent of the Flask + scikit-learn app</span>
+      <span id="buildStamp" class="mono"></span>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="">
+    <p id="lightboxCap"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

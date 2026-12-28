@@ -1,0 +1,472 @@
+{
+  "audits": [
+    {
+      "source": "dataturks",
+      "raw_rows": 20001,
+      "artifact_rows": 39,
+      "exact_duplicate_rows": 5373,
+      "normalized_duplicate_rows": 5529,
+      "conflicting_label_groups": 31,
+      "clean_unique_rows": 14298,
+      "positive_count": 2710,
+      "negative_count": 11588,
+      "positive_rate": 0.1895
+    },
+    {
+      "source": "analytics_vidhya",
+      "raw_rows": 31962,
+      "artifact_rows": 0,
+      "exact_duplicate_rows": 2462,
+      "normalized_duplicate_rows": 2656,
+      "conflicting_label_groups": 1,
+      "clean_unique_rows": 29305,
+      "positive_count": 1989,
+      "negative_count": 27316,
+      "positive_rate": 0.0679
+    },
+    {
+      "source": "davidson",
+      "raw_rows": 24783,
+      "artifact_rows": 0,
+      "exact_duplicate_rows": 0,
+      "normalized_duplicate_rows": 438,
+      "conflicting_label_groups": 9,
+      "clean_unique_rows": 24336,
+      "positive_count": 20246,
+      "negative_count": 4090,
+      "positive_rate": 0.8319
+    }
+  ],
+  "harmonized_rows": 67933,
+  "harmonized_positive_rate": 0.3671,
+  "leakage_experiment": {
+    "raw_with_duplicates": {
+      "rows": 20001,
+      "test_leakage_overlap_rate": 0.3432,
+      "train_metrics": {
+        "accuracy": 0.9923,
+        "roc_auc": 0.9987,
+        "pr_auc": 0.9982,
+        "f1_pos": 0.9902,
+        "f1_macro": 0.9919,
+        "precision": 0.9848,
+        "recall": 0.9957,
+        "brier": 0.0144
+      },
+      "test_metrics": {
+        "accuracy": 0.9115,
+        "roc_auc": 0.9693,
+        "pr_auc": 0.957,
+        "f1_pos": 0.8929,
+        "f1_macro": 0.9088,
+        "precision": 0.8478,
+        "recall": 0.9431,
+        "brier": 0.0744
+      }
+    },
+    "deduplicated_leak_free": {
+      "rows": 14298,
+      "test_leakage_overlap_rate": 0.0,
+      "train_metrics": {
+        "accuracy": 0.9964,
+        "roc_auc": 0.9996,
+        "pr_auc": 0.9978,
+        "f1_pos": 0.9905,
+        "f1_macro": 0.9942,
+        "precision": 0.9912,
+        "recall": 0.9899,
+        "brier": 0.0208
+      },
+      "test_metrics": {
+        "accuracy": 0.8143,
+        "roc_auc": 0.7504,
+        "pr_auc": 0.3994,
+        "f1_pos": 0.2157,
+        "f1_macro": 0.5552,
+        "precision": 0.5407,
+        "recall": 0.1347,
+        "brier": 0.1369
+      }
+    },
+    "accuracy_inflation_pp": 9.72,
+    "f1_inflation_pp": 67.72
+  },
+  "cv_benchmark": [
+    {
+      "model": "Legacy RandomForest (Word BoW)",
+      "cv_seconds": 2.96,
+      "optimal_threshold": 0.395,
+      "f1_at_optimal": 0.8527,
+      "metrics_default_05": {
+        "accuracy": 0.8376,
+        "roc_auc": 0.9399,
+        "pr_auc": 0.9214,
+        "f1_pos": 0.7222,
+        "f1_macro": 0.8037,
+        "precision": 0.9703,
+        "recall": 0.5752,
+        "brier": 0.146
+      },
+      "metrics_optimal": {
+        "accuracy": 0.8968,
+        "roc_auc": 0.9399,
+        "pr_auc": 0.9214,
+        "f1_pos": 0.8527,
+        "f1_macro": 0.8867,
+        "precision": 0.8963,
+        "recall": 0.8131,
+        "brier": 0.146
+      }
+    },
+    {
+      "model": "LogisticRegression (Word+Char+Ling)",
+      "cv_seconds": 22.72,
+      "optimal_threshold": 0.52,
+      "f1_at_optimal": 0.8864,
+      "metrics_default_05": {
+        "accuracy": 0.9174,
+        "roc_auc": 0.9691,
+        "pr_auc": 0.9532,
+        "f1_pos": 0.8857,
+        "f1_macro": 0.9105,
+        "precision": 0.8997,
+        "recall": 0.8722,
+        "brier": 0.0626
+      },
+      "metrics_optimal": {
+        "accuracy": 0.9184,
+        "roc_auc": 0.9691,
+        "pr_auc": 0.9532,
+        "f1_pos": 0.8864,
+        "f1_macro": 0.9114,
+        "precision": 0.9067,
+        "recall": 0.867,
+        "brier": 0.0626
+      }
+    },
+    {
+      "model": "Calibrated LinearSVC (Word+Char+Ling)",
+      "cv_seconds": 20.69,
+      "optimal_threshold": 0.4,
+      "f1_at_optimal": 0.8825,
+      "metrics_default_05": {
+        "accuracy": 0.9147,
+        "roc_auc": 0.9662,
+        "pr_auc": 0.9501,
+        "f1_pos": 0.8761,
+        "f1_macro": 0.9055,
+        "precision": 0.938,
+        "recall": 0.8219,
+        "brier": 0.0677
+      },
+      "metrics_optimal": {
+        "accuracy": 0.916,
+        "roc_auc": 0.9662,
+        "pr_auc": 0.9501,
+        "f1_pos": 0.8825,
+        "f1_macro": 0.9086,
+        "precision": 0.9072,
+        "recall": 0.8591,
+        "brier": 0.0677
+      }
+    },
+    {
+      "model": "LightGBM (SVD + Linguistic)",
+      "cv_seconds": 14.1,
+      "optimal_threshold": 0.575,
+      "f1_at_optimal": 0.8329,
+      "metrics_default_05": {
+        "accuracy": 0.8786,
+        "roc_auc": 0.9407,
+        "pr_auc": 0.9225,
+        "f1_pos": 0.8295,
+        "f1_macro": 0.8676,
+        "precision": 0.8563,
+        "recall": 0.8042,
+        "brier": 0.0889
+      },
+      "metrics_optimal": {
+        "accuracy": 0.8848,
+        "roc_auc": 0.9407,
+        "pr_auc": 0.9225,
+        "f1_pos": 0.8329,
+        "f1_macro": 0.8725,
+        "precision": 0.8906,
+        "recall": 0.7822,
+        "brier": 0.0889
+      }
+    },
+    {
+      "model": "Calibrated Hybrid Ensemble",
+      "cv_seconds": 27.39,
+      "optimal_threshold": 0.435,
+      "f1_at_optimal": 0.8857,
+      "metrics_default_05": {
+        "accuracy": 0.9189,
+        "roc_auc": 0.9686,
+        "pr_auc": 0.9524,
+        "f1_pos": 0.885,
+        "f1_macro": 0.9112,
+        "precision": 0.9224,
+        "recall": 0.8506,
+        "brier": 0.0634
+      },
+      "metrics_optimal": {
+        "accuracy": 0.9176,
+        "roc_auc": 0.9686,
+        "pr_auc": 0.9524,
+        "f1_pos": 0.8857,
+        "f1_macro": 0.9106,
+        "precision": 0.9027,
+        "recall": 0.8693,
+        "brier": 0.0634
+      }
+    }
+  ],
+  "cross_domain_matrix": {
+    "dataturks": {
+      "dataturks": {
+        "accuracy": 0.8224,
+        "roc_auc": 0.7765,
+        "pr_auc": 0.4718,
+        "f1_pos": 0.216,
+        "f1_macro": 0.5579,
+        "precision": 0.6604,
+        "recall": 0.1292,
+        "brier": 0.1282
+      },
+      "analytics_vidhya": {
+        "accuracy": 0.9297,
+        "roc_auc": 0.6189,
+        "pr_auc": 0.101,
+        "f1_pos": 0.0048,
+        "f1_macro": 0.4842,
+        "precision": 0.0625,
+        "recall": 0.0025,
+        "brier": 0.0672
+      },
+      "davidson": {
+        "accuracy": 0.3131,
+        "roc_auc": 0.8858,
+        "pr_auc": 0.9746,
+        "f1_pos": 0.2972,
+        "f1_macro": 0.3127,
+        "precision": 0.9986,
+        "recall": 0.1746,
+        "brier": 0.4027
+      }
+    },
+    "analytics_vidhya": {
+      "dataturks": {
+        "accuracy": 0.8073,
+        "roc_auc": 0.5873,
+        "pr_auc": 0.256,
+        "f1_pos": 0.0771,
+        "f1_macro": 0.4847,
+        "precision": 0.4182,
+        "recall": 0.0424,
+        "brier": 0.1688
+      },
+      "analytics_vidhya": {
+        "accuracy": 0.9638,
+        "roc_auc": 0.9645,
+        "pr_auc": 0.7715,
+        "f1_pos": 0.6919,
+        "f1_macro": 0.8363,
+        "precision": 0.8207,
+        "recall": 0.598,
+        "brier": 0.0283
+      },
+      "davidson": {
+        "accuracy": 0.1947,
+        "roc_auc": 0.5505,
+        "pr_auc": 0.8552,
+        "f1_pos": 0.0689,
+        "f1_macro": 0.1798,
+        "precision": 0.9062,
+        "recall": 0.0358,
+        "brier": 0.7116
+      }
+    },
+    "davidson": {
+      "dataturks": {
+        "accuracy": 0.4364,
+        "roc_auc": 0.7175,
+        "pr_auc": 0.4146,
+        "f1_pos": 0.3713,
+        "f1_macro": 0.4303,
+        "precision": 0.2354,
+        "recall": 0.8782,
+        "brier": 0.3956
+      },
+      "analytics_vidhya": {
+        "accuracy": 0.727,
+        "roc_auc": 0.5887,
+        "pr_auc": 0.1156,
+        "f1_pos": 0.1543,
+        "f1_macro": 0.4958,
+        "precision": 0.0977,
+        "recall": 0.3668,
+        "brier": 0.1914
+      },
+      "davidson": {
+        "accuracy": 0.9606,
+        "roc_auc": 0.9862,
+        "pr_auc": 0.9972,
+        "f1_pos": 0.9762,
+        "f1_macro": 0.93,
+        "precision": 0.9782,
+        "recall": 0.9743,
+        "brier": 0.0308
+      }
+    },
+    "unified_multi_source": {
+      "dataturks": {
+        "accuracy": 0.8196,
+        "roc_auc": 0.7587,
+        "pr_auc": 0.4335,
+        "f1_pos": 0.3707,
+        "f1_macro": 0.6327,
+        "precision": 0.5468,
+        "recall": 0.2804,
+        "brier": 0.1372
+      },
+      "analytics_vidhya": {
+        "accuracy": 0.9526,
+        "roc_auc": 0.9298,
+        "pr_auc": 0.5886,
+        "f1_pos": 0.5545,
+        "f1_macro": 0.7647,
+        "precision": 0.7655,
+        "recall": 0.4347,
+        "brier": 0.0395
+      },
+      "davidson": {
+        "accuracy": 0.9365,
+        "roc_auc": 0.9764,
+        "pr_auc": 0.9948,
+        "f1_pos": 0.961,
+        "f1_macro": 0.8955,
+        "precision": 0.9835,
+        "recall": 0.9395,
+        "brier": 0.0564
+      }
+    }
+  },
+  "three_class_taxonomy": {
+    "classes": [
+      "neither",
+      "offensive_language",
+      "hate_speech"
+    ],
+    "accuracy": 0.8829,
+    "macro_f1": 0.7458,
+    "per_class_f1": {
+      "neither": 0.8771,
+      "offensive_language": 0.9275,
+      "hate_speech": 0.4327
+    },
+    "confusion_matrix": [
+      [
+        771,
+        31,
+        16
+      ],
+      [
+        143,
+        3376,
+        251
+      ],
+      [
+        26,
+        103,
+        151
+      ]
+    ],
+    "class_distribution": {
+      "offensive_language": 18848,
+      "neither": 4090,
+      "hate_speech": 1398
+    }
+  },
+  "production_model": {
+    "model_file_mb": 5.21,
+    "optimal_threshold": 0.435,
+    "best_cv_model": "Calibrated Hybrid Ensemble"
+  },
+  "stress_tests": [
+    {
+      "text": "Don't come over here, we hate you #loser",
+      "expected": 1,
+      "predicted": 1,
+      "correct": true,
+      "probability": 0.8295,
+      "risk_tier": "High Aggression / Toxic",
+      "note": "Original README failure case"
+    },
+    {
+      "text": "You are so stupid and pathetic, nobody wants you here!",
+      "expected": 1,
+      "predicted": 1,
+      "correct": true,
+      "probability": 0.6704,
+      "risk_tier": "Moderate Risk / Offensive",
+      "note": "Direct cyberbullying"
+    },
+    {
+      "text": "I hate how much I love this song!!",
+      "expected": 0,
+      "predicted": 0,
+      "correct": true,
+      "probability": 0.1015,
+      "risk_tier": "Safe / Non-Aggressive",
+      "note": "Benign 'hate' idiom"
+    },
+    {
+      "text": "This traffic sucks so bad today",
+      "expected": 0,
+      "predicted": 0,
+      "correct": true,
+      "probability": 0.1013,
+      "risk_tier": "Safe / Non-Aggressive",
+      "note": "Venting without a human target"
+    },
+    {
+      "text": "Shut the f*ck up you worthless idiot",
+      "expected": 1,
+      "predicted": 1,
+      "correct": true,
+      "probability": 0.4777,
+      "risk_tier": "Moderate Risk / Offensive",
+      "note": "Obfuscated profanity + directed insult"
+    },
+    {
+      "text": "Congrats on the new job! So proud of you!",
+      "expected": 0,
+      "predicted": 0,
+      "correct": true,
+      "probability": 0.0609,
+      "risk_tier": "Safe / Non-Aggressive",
+      "note": "Positive social tweet"
+    },
+    {
+      "text": "That movie was fucking awesome, best night ever!",
+      "expected": 0,
+      "predicted": 0,
+      "correct": true,
+      "probability": 0.1051,
+      "risk_tier": "Safe / Non-Aggressive",
+      "note": "Casual positive profanity"
+    },
+    {
+      "text": "Go back to where you came from, trash",
+      "expected": 1,
+      "predicted": 1,
+      "correct": true,
+      "probability": 0.4785,
+      "risk_tier": "Moderate Risk / Offensive",
+      "note": "Xenophobic / targeted hate"
+    }
+  ],
+  "built_at_utc": "2026-12-28T20:12:17Z"
+}
